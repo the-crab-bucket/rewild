@@ -1,44 +1,52 @@
 # rewild
 
-Host a static site from your own computer with no hassle.
+Host a static website from your own computer.
 
-## Running the Server App
+![The rewild control panel](docs/screenshot.png)
 
-1. Install NPM using the preferred method for your OS. Make sure to use the latest version of Node (`23.8` as of 2/18/25).
-1. From the root of the project, run `npm install`.
-1. Then do `npm run dev`. 
+*The control panel, captured in a browser with the desktop backend stubbed out.*
 
-## Docker Development / Manual Hosting (auto setup WIP)
+## What it is
 
-First, install Docker Desktop at https://docs.docker.com/get-started/get-docker/.
+A Jekyll site served by nginx in Docker, put on the web through a tunnel, plus a small Electron app meant to start and stop it without a terminal.
 
-We use a Makefile to make common commands easy. 
-- Run local Jekyll build: `make dev-b`
-    - This will run the website locally and automatically reload any changes. you can access it from your browser at `localhost:4000`.
-- Run internet server: `make prod-b`
-    - This will build the static Jekyll app, and mount the Nginx server to the `_site/` directory containing the bundled static files.
- 
-### Cloudflare
-Unfortunately, the easiest way to expose your local site to the internet is through a Cloudflare Tunnel.
-Ideally we would not lock into a single vendor, especially a megacorpo, but this is it for now!
+## Why
 
-The tunnel connects an isolated port on your computer to Cloudflare's network. 
-Of course, to be on the web, you must buy and set up your domain credentials with both Cloudflare and whoever you bought it from. 
-I suggest buying your domain name from Cloudflare for simplicity, but I have domains on Namecheap and GoDaddy as well.
-- [Cloudflare Dashboard](https://one.dash.cloudflare.com/)
-- [Cloudflare tunnel docs](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/get-started/create-remote-tunnel/)
+Your website can live on a machine you own, in plain files you can read and move, instead of inside a platform that can change the rules or disappear.
 
-1. Click on Cloudflare Dashboard above.
-1. Click on the horizontal menu bars in the top left
-1. Scroll down and click on "Zero Trust"
-1. Again in the menu, click on "Networks" -> "Tunnels"
-1. Click the "Create a tunnel" button.
-1. Select Cloudflared.
-1. Name your tunnel something simple and relevant.
-1. Copy the connector command and get the token.
-1. Save the token to your `.env` file 
-    - `TUNNEL_TOKEN=<token>`
+The honest caveat: the public tunnel is a Cloudflare Tunnel. That is a dependency on one large company, and replacing it is a goal.
 
-## Other Helpful Links
-- [Electron tutorial](https://www.electronjs.org/docs/latest/tutorial/tutorial-prerequisites)
-- [Jekyll docs](https://jekyllrb.com/docs/)
+## Status
+
+An early prototype, last worked on in May 2025.
+
+- The Docker + Jekyll + nginx setup is the part to use, through `make`.
+- The Electron app's start/stop buttons point at `src/website/`, a folder that has since been renamed to `src/rewild-official/`, so they need fixing.
+- The battery readout is macOS only.
+
+## Run it
+
+You need Docker. The app also needs Node.
+
+Local preview, with live reload, at `localhost:4000`:
+
+```bash
+make dev-b
+```
+
+Put it on the internet (needs a domain and a Cloudflare Tunnel):
+
+1. In the Cloudflare dashboard, go to Zero Trust > Networks > Tunnels, create a Cloudflared tunnel and copy its token.
+2. Save it in `src/rewild-official/.env` as `TUNNEL_TOKEN=<token>`. This file is gitignored. Never commit it.
+3. Run `make prod-b`.
+
+The desktop app (work in progress):
+
+```bash
+npm install
+npm run dev
+```
+
+## Credits and license
+
+Made by [@evelyn-nelson](https://github.com/evelyn-nelson) and [@cyberjewess](https://github.com/cyberjewess). MIT, see [LICENSE](LICENSE).
